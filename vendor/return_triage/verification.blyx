@@ -1,0 +1,59 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use return_triage;
+
+pub fn return_triage_verify_install() -> i64 {
+    let mut state = return_triage_start();
+    state = return_triage_step(state, "authorize", 9.0);
+    if (return_triage_command(state)) != "send_label" { return 1; }
+    state = return_triage_step(state, "receive", 8.0);
+    if (return_triage_command(state)) != "reject" { return 2; }
+    state = return_triage_step(state, "receive", 9.0);
+    if (return_triage_command(state)) != "quarantine" { return 3; }
+    state = return_triage_step(state, "grade", 1.0);
+    if (return_triage_command(state)) != "request_repair" { return 4; }
+    state = return_triage_step(state, "complete", 9.0);
+    if (return_triage_command(state)) != "restock" { return 5; }
+    if (len(return_triage_step([], "bad", 0.0))) != 0 { return 6; }
+    if (return_triage_command(return_triage_step(return_triage_start(), "unrecognized", 0.0))) != "reject" { return 7; }
+    if (len(return_triage_replay(args_new(), [1]))) != 0 { return 8; }
+    let mut events = args_new();
+    events = args_push(events, "authorize");
+    events = args_push(events, "receive");
+    events = args_push(events, "grade");
+    events = args_push(events, "complete");
+    if (return_triage_command(return_triage_replay(events, [9, 9, 1, 9]))) != "restock" { return 9; }
+    let branch_0 = return_triage_step([0, 0, 0], "authorize", 1.0);
+    if (at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && return_triage_command(branch_0) == "send_label") != true { return 10; }
+    let branch_1 = return_triage_step([1, 0, 0], "receive", 0.0);
+    if (at(branch_1, 0) == 2.0 && at(branch_1, 1) == 0.0 && return_triage_command(branch_1) == "quarantine") != true { return 11; }
+    let branch_2 = return_triage_step([2, 0, 0], "grade", 0.0);
+    if (at(branch_2, 0) == 3.0 && at(branch_2, 1) == 0.0 && return_triage_command(branch_2) == "restock") != true { return 12; }
+    let branch_3 = return_triage_step([2, 0, 0], "grade", 1.0);
+    if (at(branch_3, 0) == 4.0 && at(branch_3, 1) == 0.0 && return_triage_command(branch_3) == "request_repair") != true { return 13; }
+    let branch_4 = return_triage_step([2, 0, 0], "grade", 2.0);
+    if (at(branch_4, 0) == 3.0 && at(branch_4, 1) == 0.0 && return_triage_command(branch_4) == "recycle") != true { return 14; }
+    let branch_5 = return_triage_step([4, 0, 0], "complete", 0.0);
+    if (at(branch_5, 0) == 3.0 && at(branch_5, 1) == 0.0 && return_triage_command(branch_5) == "restock") != true { return 15; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn return_triage_check_name(code: i64) -> str {
+    if code == 1 { return "authorize 9.0: send_label"; }
+    if code == 2 { return "receive 8.0: reject"; }
+    if code == 3 { return "receive 9.0: quarantine"; }
+    if code == 4 { return "grade 1.0: request_repair"; }
+    if code == 5 { return "complete 9.0: restock"; }
+    if code == 6 { return "len(return_triage_step([], \"bad\", 0.0))"; }
+    if code == 7 { return "return_triage_command(return_triage_step(return_triage_start(), \"unrecognized\", 0.0))"; }
+    if code == 8 { return "len(return_triage_replay(args_new(), [1]))"; }
+    if code == 9 { return "return_triage_command(return_triage_replay(events, [9, 9, 1, 9]))"; }
+    if code == 10 { return "at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && return_triage_command(branch_0) == \"send_label\""; }
+    if code == 11 { return "at(branch_1, 0) == 2.0 && at(branch_1, 1) == 0.0 && return_triage_command(branch_1) == \"quarantine\""; }
+    if code == 12 { return "at(branch_2, 0) == 3.0 && at(branch_2, 1) == 0.0 && return_triage_command(branch_2) == \"restock\""; }
+    if code == 13 { return "at(branch_3, 0) == 4.0 && at(branch_3, 1) == 0.0 && return_triage_command(branch_3) == \"request_repair\""; }
+    if code == 14 { return "at(branch_4, 0) == 3.0 && at(branch_4, 1) == 0.0 && return_triage_command(branch_4) == \"recycle\""; }
+    if code == 15 { return "at(branch_5, 0) == 3.0 && at(branch_5, 1) == 0.0 && return_triage_command(branch_5) == \"restock\""; }
+    ""
+}

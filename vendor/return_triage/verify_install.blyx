@@ -1,0 +1,14 @@
+use std::cli;
+use std::text;
+use verification;
+
+fn main() {
+    let failed = return_triage_verify_install();
+    if failed != 0 {
+        stderr_line("return_triage: installation check failed");
+        stderr_line(int_text(failed));
+        stderr_line(return_triage_check_name(failed));
+        process_exit(1);
+    }
+    println!("return_triage: installation checks passed");
+}
